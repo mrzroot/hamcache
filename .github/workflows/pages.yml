@@ -27,6 +27,8 @@ jobs:
         run: npm ci || npm install --no-audit --no-fund
       - working-directory: web
         run: npm run build
+        env:
+          VITE_SHOWCASE_ONLY: "true"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

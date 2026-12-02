@@ -14,6 +14,9 @@ import {
   WifiOff,
 } from "lucide-react";
 import { dict, Lang } from "./i18n";
+import { PackageRoute } from "./PackageRoute";
+
+const showcaseOnly = import.meta.env.VITE_SHOWCASE_ONLY === "true";
 
 interface Stats {
   total_artifacts: number;
@@ -102,18 +105,15 @@ function HamcacheLogo() {
 
 export function App() {
   const [lang, setLang] = useState<Lang>(() => {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q === "fa" || q === "en") return q;
-    const saved = localStorage.getItem("hamcache_lang");
+    const saved = document.documentElement.lang;
     if (saved === "fa" || saved === "en") return saved;
     return /^fa/i.test(navigator.language || "") ? "fa" : "en";
   });
   const [theme, setTheme] = useState<"auto" | "light" | "dark">(() => {
-    const th = localStorage.getItem("hamcache_theme");
-    return th === "light" || th === "dark" || th === "auto" ? th : "auto";
+    const value = document.documentElement.dataset.theme;
+    return value === "light" || value === "dark" ? value : "auto";
   });
   const [view, setView] = useState<"intro" | "app">("intro");
-  const [simMode, setSimMode] = useState<"hit" | "miss" | "offline">("hit");
 
   const [online, setOnline] = useState(false);
   const [stats, setStats] = useState<Stats>(DEMO_STATS);
@@ -128,36 +128,55 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-    localStorage.setItem("hamcache_lang", lang);
+    try { localStorage.setItem("mrz-lang", lang); } catch { /* browser storage unavailable */ }
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lang") && url.searchParams.get("lang") !== lang) {
+      url.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", url);
+    }
   }, [lang]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("hamcache_theme", theme);
+    try { localStorage.setItem("mrz-theme", theme === "auto" ? "system" : theme); } catch { /* browser storage unavailable */ }
   }, [theme]);
 
   const loadDaemon = async () => {
+    if (showcaseOnly) return;
     try {
       const h = await fetch("/api/health");
       if (!h.ok) throw new Error("offline");
-      setOnline(true);
+      const health = await h.json();
+      if (health.service !== "hamcache") throw new Error("unexpected health response");
       const [sRes, aRes, rRes, tRes] = await Promise.all([
         fetch("/api/stats"),
         fetch("/api/artifacts"),
         fetch("/api/requests"),
         fetch("/api/tokens"),
       ]);
-      if (sRes.ok) setStats(await sRes.json());
-      if (aRes.ok) setArtifacts((await aRes.json()).artifacts || []);
-      if (rRes.ok) setRequests((await rRes.json()).requests || []);
-      if (tRes.ok) setTokens((await tRes.json()).tokens || []);
+      if (![sRes, aRes, rRes, tRes].every((response) => response.ok)) {
+        throw new Error("daemon data unavailable");
+      }
+      const [nextStats, nextArtifacts, nextRequests, nextTokens] = await Promise.all([
+        sRes.json(), aRes.json(), rRes.json(), tRes.json(),
+      ]);
+      setStats(nextStats);
+      setArtifacts(nextArtifacts.artifacts || []);
+      setRequests(nextRequests.requests || []);
+      setTokens(nextTokens.tokens || []);
+      setOnline(true);
     } catch {
       setOnline(false);
+      setStats(DEMO_STATS);
+      setArtifacts(DEMO_ARTIFACTS);
+      setRequests(DEMO_REQUESTS);
+      setTokens([]);
+      setCreatedToken("");
     }
   };
 
   useEffect(() => {
-    loadDaemon();
+    if (view === "app") void loadDaemon();
   }, [view]);
 
   const handleCreateToken = async (e: React.FormEvent) => {
@@ -208,10 +227,10 @@ export function App() {
           <a className="btn" href="https://github.com/mrzroot/hamcache" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <button className="btn" onClick={() => setTheme(theme === "auto" ? "dark" : theme === "dark" ? "light" : "auto")} aria-label="Toggle theme">
-            {theme}
+          <button className="btn" onClick={() => setTheme(theme === "auto" ? "dark" : theme === "dark" ? "light" : "auto")} aria-label={lang === "fa" ? "تغییر پوسته" : "Toggle theme"}>
+            {lang === "fa" ? { auto: "سیستم", light: "روشن", dark: "تیره" }[theme] : { auto: "System", light: "Light", dark: "Dark" }[theme]}
           </button>
-          <button className="btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label="Toggle language">
+          <button className="btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label={lang === "fa" ? "تغییر زبان به انگلیسی" : "Switch language to Persian"}>
             <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
           </button>
         </div>
@@ -236,64 +255,12 @@ export function App() {
               </div>
             </div>
 
-            <div className="card topo-box">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                <strong style={{ fontSize: "0.95rem" }}>{t.simTitle}</strong>
-                <span className="tag mono">127.0.0.1:4873</span>
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-                <button className={`btn ${simMode === "hit" ? "btn-primary" : ""}`} onClick={() => setSimMode("hit")}>
-                  {t.simModeHit}
-                </button>
-                <button className={`btn ${simMode === "miss" ? "btn-amber" : ""}`} onClick={() => setSimMode("miss")}>
-                  {t.simModeMiss}
-                </button>
-                <button className={`btn ${simMode === "offline" ? "btn-primary" : ""}`} onClick={() => setSimMode("offline")}>
-                  {t.simModeOffline}
-                </button>
-              </div>
-
-              <svg viewBox="0 0 560 220" width="100%" aria-label="HAMCACHE Network Topology">
-                <rect x="14" y="24" width="128" height="54" rx="10" fill="#0f1b2e" stroke="#38bdf8" />
-                <text x="78" y="48" textAnchor="middle" fill="#e6eef9" fontSize="12" fontWeight="600">Dev Workstation</text>
-                <text x="78" y="65" textAnchor="middle" fill="#8fa3bf" fontSize="10">npm / pip / docker</text>
-
-                <rect x="14" y="138" width="128" height="54" rx="10" fill="#0f1b2e" stroke="#38bdf8" />
-                <text x="78" y="162" textAnchor="middle" fill="#e6eef9" fontSize="12" fontWeight="600">Team CI Runner</text>
-                <text x="78" y="179" textAnchor="middle" fill="#8fa3bf" fontSize="10">LAN Token Auth</text>
-
-                <rect x="210" y="62" width="146" height="96" rx="12" fill="#0d2324" stroke="#10b981" strokeWidth="2" />
-                <text x="283" y="96" textAnchor="middle" fill="#6ee7b7" fontSize="13" fontWeight="700">HAMCACHE</text>
-                <text x="283" y="116" textAnchor="middle" fill="#e6eef9" fontSize="10">Gateway + SQLite</text>
-                <text x="283" y="134" textAnchor="middle" fill="#f59e0b" fontSize="10">
-                  {simMode === "offline" ? ".hcb Verified Store" : "SHA-256 Blob CAS"}
-                </text>
-
-                <rect x="418" y="68" width="128" height="84" rx="10" fill="#131926" stroke={simMode === "miss" ? "#f59e0b" : "#334155"} strokeDasharray={simMode === "offline" ? "4 4" : undefined} />
-                <text x="482" y="102" textAnchor="middle" fill={simMode === "offline" ? "#64748b" : "#e6eef9"} fontSize="12" fontWeight="600">
-                  {simMode === "offline" ? "Air-Gapped" : "Upstreams"}
-                </text>
-                <text x="482" y="122" textAnchor="middle" fill="#8fa3bf" fontSize="10">
-                  {simMode === "offline" ? "No Internet Needed" : "npmjs / pypi / v2"}
-                </text>
-
-                <line x1="142" y1="52" x2="210" y2="96" stroke="#10b981" strokeWidth="2.5" className="pulse-line" />
-                <line x1="142" y1="165" x2="210" y2="128" stroke="#38bdf8" strokeWidth="2.5" className="pulse-line" />
-                {simMode === "miss" && (
-                  <line x1="356" y1="110" x2="418" y2="110" stroke="#f59e0b" strokeWidth="2.5" className="pulse-line" />
-                )}
-              </svg>
-
-              <p style={{ margin: "10px 0 0", fontSize: "0.88rem", color: "var(--muted)" }}>
-                {simMode === "hit" ? t.simDescHit : simMode === "miss" ? t.simDescMiss : t.simDescOffline}
-              </p>
-            </div>
+            <PackageRoute lang={lang} />
           </section>
 
           <section className="grid-2" style={{ marginBottom: 26 }}>
             <div className="card">
-              <h3 style={{ marginTop: 0, color: "#fca5a5" }}>{t.probTitle}</h3>
+              <h3 style={{ marginTop: 0, color: "var(--danger)" }}>{t.probTitle}</h3>
               <ul>
                 {t.probList.map((item) => (
                   <li key={item} style={{ marginBottom: 8 }}>{item}</li>
@@ -301,7 +268,7 @@ export function App() {
               </ul>
             </div>
             <div className="card">
-              <h3 style={{ marginTop: 0, color: "#6ee7b7" }}>{t.solTitle}</h3>
+              <h3 style={{ marginTop: 0, color: "var(--good-text)" }}>{t.solTitle}</h3>
               <ul>
                 {t.solList.map((item) => (
                   <li key={item} style={{ marginBottom: 8 }}>{item}</li>
@@ -324,7 +291,7 @@ export function App() {
 
           <section id="quickstart" className="card">
             <h2 style={{ marginTop: 0 }}>{t.installTitle}</h2>
-            <pre className="code-block">
+            <pre className="code-block" tabIndex={0} aria-label={t.installTitle}>
 {`# 1. Start the local HAMCACHE daemon (localhost:4873)
 hamcache start --quota-mb 4096
 
@@ -345,13 +312,13 @@ hamcache bundle restore ./my-project.hcb`}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div>
               <h1 style={{ margin: 0, fontSize: "1.6rem" }}>{t.dashTitle}</h1>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: "0.88rem", color: online ? "#6ee7b7" : "#fcd34d" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: "0.88rem", color: online ? "var(--good-text)" : "var(--warn-text)" }}>
                 {online ? <CheckCircle2 size={16} /> : <WifiOff size={16} />}
                 <span>{online ? t.dashOnline : t.dashOffline}</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: 10 }}>
-              <button className="btn" onClick={loadDaemon}>
+              <button className="btn" onClick={loadDaemon} disabled={showcaseOnly}>
                 <RefreshCw size={15} /> {t.refresh}
               </button>
               <button className="btn btn-danger" onClick={handleClean} disabled={!online}>
@@ -420,7 +387,7 @@ hamcache bundle restore ./my-project.hcb`}
           <section className="grid-2">
             <div>
               <h3>{t.artifactsTitle}</h3>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label={t.artifactsTitle}>
                 <table>
                   <thead>
                     <tr>
@@ -448,7 +415,7 @@ hamcache bundle restore ./my-project.hcb`}
 
             <div>
               <h3>{t.requestsTitle}</h3>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label={t.requestsTitle}>
                 <table>
                   <thead>
                     <tr>

@@ -1,5 +1,7 @@
 # HAMCACHE — Download Once. Build Anywhere.
 
+[Project showcase](https://mrzroot.github.io/hamcache/?lang=en)
+
 [فارسی (Persian README)](./README.fa.md)
 
 HAMCACHE is a local-first package caching proxy, offline dependency bundler, and team artifact registry built for slow, unstable, or restricted network environments.
