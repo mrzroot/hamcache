@@ -204,7 +204,7 @@ code, pre, .mono {
 
 @media (max-width: 900px) {
   .grid-4, .grid-3, .grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -332,3 +332,29 @@ body { transition: background-color 200ms ease, color 200ms ease; }
 @media (prefers-reduced-motion: reduce) { body, .btn { transition: none; } }
 
 :where(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .hc-nav-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .5rem;
+    width: 100%;
+  }
+
+  .hc-nav-actions .btn {
+    grid-column: span 2;
+    justify-content: center;
+    min-height: 44px;
+    line-height: 1.2;
+    padding: .4rem .5rem;
+    text-align: center;
+  }
+
+  .hc-nav-actions .btn:nth-child(-n+2) {
+    grid-column: span 3;
+  }
+
+  .hc-nav-actions .btn > svg {
+    flex: none;
+  }
+}
