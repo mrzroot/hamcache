@@ -1,9 +1,32 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>⬡</text></svg>" />
+    <meta name="description" content="Local caching proxy, offline packages, and shared artifacts for npm, PyPI and Docker V2." />
+    <meta property="og:title" content="HAMCACHE" />
+    <meta property="og:description" content="Local caching proxy, offline packages, and shared artifacts for npm, PyPI and Docker V2." />
+    <meta property="og:url" content="https://mrzroot.github.io/hamcache/" />
+    <link rel="canonical" href="https://mrzroot.github.io/hamcache/" />
+    <link rel="alternate" hreflang="fa" href="https://mrzroot.github.io/hamcache/?lang=fa" />
+    <link rel="alternate" hreflang="en" href="https://mrzroot.github.io/hamcache/?lang=en" />
+    <script>
+      (() => {
+        const read = (key) => {
+          try { return localStorage.getItem(key); } catch { return null; }
+        };
+        const query = new URLSearchParams(location.search).get("lang");
+        const stored = read("mrz-lang") || read("hamcache_lang");
+        const language = query === "fa" || query === "en" ? query :
+          stored === "fa" || stored === "en" ? stored : /^fa/i.test(navigator.language) ? "fa" : "en";
+        const theme = read("mrz-theme") || read("hamcache_theme");
+        const root = document.documentElement;
+        root.lang = language;
+        root.dir = language === "fa" ? "rtl" : "ltr";
+        root.dataset.theme = theme === "light" || theme === "dark" ? theme : "auto";
+      })();
+    </script>
     <title>HAMCACHE | هم‌کش — زیرساخت محلی کش پکیج‌ها</title>
   </head>
   <body>
