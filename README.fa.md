@@ -1,8 +1,15 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="هم‌کش (HAMCACHE) — یک‌بار دانلود کنید. همه‌جا بسازید." width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="مجوز Apache-2.0" src="https://img.shields.io/github/license/mrzroot/hamcache?style=flat-square"></a>
+  <img alt="Go و SQLite" src="https://img.shields.io/badge/Go-SQLite%20%2B%20SHA--256-059669?style=flat-square">
+  <img alt="npm · PyPI · Docker V2" src="https://img.shields.io/badge/registries-npm%20%7C%20PyPI%20%7C%20OCI-0284c7?style=flat-square">
+  <a href="https://github.com/mrzroot/hamcache/commits"><img alt="آخرین کمیت" src="https://img.shields.io/github/last-commit/mrzroot/hamcache?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/hamcache/?lang=fa">سایت و پنل زنده</a> · <a href="README.md">English README</a> · <a href="CHANGELOG.md">تغییرات</a> · <a href="CONTRIBUTING.md">مشارکت</a></p>
+
 # هم‌کش (HAMCACHE) — یک‌بار دانلود کنید. همه‌جا بسازید.
-
-[صفحهٔ معرفی پروژه](https://mrzroot.github.io/hamcache/?lang=fa)
-
-[English README](./README.md)
 
 **هم‌کش** یک زیرساخت محلی و تیمی برای کش پکیج‌ها، مدیریت وابستگی‌های آفلاین و کاهش وابستگی به اینترنت ناپایدار است.
 

@@ -1,8 +1,15 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="HAMCACHE — Download Once. Build Anywhere." width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/github/license/mrzroot/hamcache?style=flat-square"></a>
+  <img alt="Go &amp; SQLite" src="https://img.shields.io/badge/Go-SQLite%20%2B%20SHA--256-059669?style=flat-square">
+  <img alt="npm · PyPI · Docker V2" src="https://img.shields.io/badge/registries-npm%20%7C%20PyPI%20%7C%20OCI-0284c7?style=flat-square">
+  <a href="https://github.com/mrzroot/hamcache/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mrzroot/hamcache?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/hamcache/?lang=en">Website &amp; Console</a> · <a href="https://mrzroot.github.io/hamcache/?lang=fa">سایت فارسی</a> · <a href="README.fa.md">فارسی</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
+
 # HAMCACHE — Download Once. Build Anywhere.
-
-[Project showcase](https://mrzroot.github.io/hamcache/?lang=en)
-
-[فارسی (Persian README)](./README.fa.md)
 
 HAMCACHE is a local-first package caching proxy, offline dependency bundler, and team artifact registry built for slow, unstable, or restricted network environments.
 

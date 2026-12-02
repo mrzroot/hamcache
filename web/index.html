@@ -20,11 +20,16 @@
         const stored = read("mrz-lang") || read("hamcache_lang");
         const language = query === "fa" || query === "en" ? query :
           stored === "fa" || stored === "en" ? stored : /^fa/i.test(navigator.language) ? "fa" : "en";
-        const theme = read("mrz-theme") || read("hamcache_theme");
+        const savedTheme = read("mrz-theme") || read("hamcache_theme");
+        const mode = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
+        const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+        const resolved = mode === "system" ? (dark ? "dark" : "light") : mode;
         const root = document.documentElement;
         root.lang = language;
         root.dir = language === "fa" ? "rtl" : "ltr";
-        root.dataset.theme = theme === "light" || theme === "dark" ? theme : "auto";
+        root.dataset.theme = resolved;
+        root.dataset.themeMode = mode;
+        root.style.colorScheme = resolved;
       })();
     </script>
     <title>HAMCACHE | هم‌کش — زیرساخت محلی کش پکیج‌ها</title>

@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { Archive, Box, CloudDownload, Database, Play, Terminal } from "lucide-react";
 import { dict, type Lang } from "./i18n";
+import type { SimScenario } from "./BunkerCanvas";
 
 const artifacts = { npm: "react-19.0.0.tgz", PyPI: "pydantic-2.10.0.whl", "Docker V2": "node:22-alpine" };
 type Ecosystem = keyof typeof artifacts;
-type Scenario = "hit" | "miss" | "offline";
 
-const modes: Scenario[] = ["hit", "miss", "offline"];
+const modes: SimScenario[] = ["hit", "miss", "offline"];
 
-export function PackageRoute({ lang }: { lang: Lang }) {
+interface Props {
+  lang: Lang;
+  onScenarioChange?: (mode: SimScenario, run: number) => void;
+}
+
+export function PackageRoute({ lang, onScenarioChange }: Props) {
   const t = dict[lang];
   const fa = lang === "fa";
-  const [mode, setMode] = useState<Scenario>("hit");
+  const [mode, setMode] = useState<SimScenario>("hit");
   const [ecosystem, setEcosystem] = useState<Ecosystem>("npm");
   const [run, setRun] = useState(0);
 
@@ -28,6 +33,13 @@ export function PackageRoute({ lang }: { lang: Lang }) {
   const routes = { hit: [cache, client], miss: [upstream, cache, client], offline: [archive, cache, client] };
   const description = { hit: t.simDescHit, miss: t.simDescMiss, offline: t.simDescOffline };
 
+  const trigger = (nextMode: SimScenario) => {
+    const nextRun = run + 1;
+    setMode(nextMode);
+    setRun(nextRun);
+    onScenarioChange?.(nextMode, nextRun);
+  };
+
   return (
     <section className="package-route" aria-labelledby="package-route-title">
       <header className="package-header">
@@ -41,12 +53,17 @@ export function PackageRoute({ lang }: { lang: Lang }) {
         <div className="package-modes" role="group" aria-label={fa ? "مسیر دریافت بسته" : "Artifact delivery scenario"}>
           {modes.map((next) => (
             <button key={next} type="button" className="btn" aria-pressed={mode === next}
-              onClick={() => { setMode(next); setRun((n) => n + 1); }}>{modeLabels[next]}</button>
+              onClick={() => trigger(next)}>{modeLabels[next]}</button>
           ))}
         </div>
         <label className="package-select">
           <span>{fa ? "رجیستری" : "Registry"}</span>
-          <select value={ecosystem} onChange={(event) => { setEcosystem(event.target.value as Ecosystem); setRun((n) => n + 1); }}>
+          <select value={ecosystem} onChange={(event) => {
+            setEcosystem(event.target.value as Ecosystem);
+            const nextRun = run + 1;
+            setRun(nextRun);
+            onScenarioChange?.(mode, nextRun);
+          }}>
             {Object.keys(artifacts).map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
@@ -63,7 +80,7 @@ export function PackageRoute({ lang }: { lang: Lang }) {
       </ol>
       <div className="package-notes">
         <p aria-live="polite">{description[mode]}</p>
-        <button type="button" className="btn" onClick={() => setRun((n) => n + 1)}>
+        <button type="button" className="btn" onClick={() => trigger(mode)}>
           <Play size={14} aria-hidden="true" /> {fa ? "پخش دوباره" : "Replay route"}
         </button>
       </div>

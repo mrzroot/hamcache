@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
   Box,
@@ -6,7 +6,6 @@ import {
   Database,
   HardDrive,
   KeyRound,
-  Languages,
   RefreshCw,
   ShieldCheck,
   Terminal,
@@ -15,6 +14,8 @@ import {
 } from "lucide-react";
 import { dict, Lang } from "./i18n";
 import { PackageRoute } from "./PackageRoute";
+import { BunkerCanvas, type SimScenario } from "./BunkerCanvas";
+import { ThemeToggle, applyThemeAttributes, type ThemeMode } from "./ThemeToggle";
 
 const showcaseOnly = import.meta.env.VITE_SHOWCASE_ONLY === "true";
 
@@ -109,11 +110,18 @@ export function App() {
     if (saved === "fa" || saved === "en") return saved;
     return /^fa/i.test(navigator.language || "") ? "fa" : "en";
   });
-  const [theme, setTheme] = useState<"auto" | "light" | "dark">(() => {
-    const value = document.documentElement.dataset.theme;
-    return value === "light" || value === "dark" ? value : "auto";
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      const m = localStorage.getItem("mrz-theme");
+      if (m === "light" || m === "dark") return m;
+    } catch { /* browser storage unavailable */ }
+    return "auto";
   });
   const [view, setView] = useState<"intro" | "app">("intro");
+  const [simMode, setSimMode] = useState<SimScenario>("hit");
+  const [simPulse, setSimPulse] = useState(0);
+  const heroHostRef = useRef<HTMLElement | null>(null);
+  const bunkerCardRef = useRef<HTMLDivElement | null>(null);
 
   const [online, setOnline] = useState(false);
   const [stats, setStats] = useState<Stats>(DEMO_STATS);
@@ -137,7 +145,7 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    applyThemeAttributes(theme);
     try { localStorage.setItem("mrz-theme", theme === "auto" ? "system" : theme); } catch { /* browser storage unavailable */ }
   }, [theme]);
 
@@ -224,38 +232,62 @@ export function App() {
           <button className={`btn ${view === "app" ? "btn-primary" : ""}`} onClick={() => setView("app")}>
             <Activity size={16} /> {t.navApp}
           </button>
-          <a className="btn" href="https://github.com/mrzroot/hamcache" target="_blank" rel="noreferrer">
-            GitHub
+          <ThemeToggle lang={lang} mode={theme} onChange={setTheme} />
+          <button
+            type="button"
+            className="mrz-lang-pill"
+            dir="ltr"
+            onClick={() => setLang(lang === "fa" ? "en" : "fa")}
+            aria-label={lang === "fa" ? "Switch language to English" : "تغییر زبان به فارسی"}
+          >
+            <span className={lang === "fa" ? "on" : ""}>فا</span>
+            <span className={lang === "en" ? "on" : ""}>EN</span>
+          </button>
+          <a className="btn hc-gh" href="https://github.com/mrzroot/hamcache" target="_blank" rel="noreferrer" aria-label="GitHub repository">
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            <span>GitHub</span>
           </a>
-          <button className="btn" onClick={() => setTheme(theme === "auto" ? "dark" : theme === "dark" ? "light" : "auto")} aria-label={lang === "fa" ? "تغییر پوسته" : "Toggle theme"}>
-            {lang === "fa" ? { auto: "سیستم", light: "روشن", dark: "تیره" }[theme] : { auto: "System", light: "Light", dark: "Dark" }[theme]}
-          </button>
-          <button className="btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label={lang === "fa" ? "تغییر زبان به انگلیسی" : "Switch language to Persian"}>
-            <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
-          </button>
         </div>
       </nav>
 
       {view === "intro" ? (
         <>
-          <section className="hc-hero">
-            <div>
-              <span className="badge">
-                <ShieldCheck size={15} /> {t.heroBadge}
-              </span>
-              <h1>{t.heroTitle}</h1>
-              <p>{t.heroDesc}</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-                <button className="btn btn-primary" onClick={() => setView("app")}>
-                  <Activity size={17} /> {t.openDashboard}
-                </button>
-                <a className="btn btn-amber" href="#quickstart">
-                  <Terminal size={17} /> {t.runCli}
-                </a>
+          <section className="hc-hero-stage" ref={heroHostRef}>
+            <BunkerCanvas mode={simMode} pulse={simPulse} hostRef={heroHostRef} targetRef={bunkerCardRef} />
+            <div className="hc-hero">
+              <div>
+                <span className="badge">
+                  <ShieldCheck size={15} /> {t.heroBadge}
+                </span>
+                <h1>{t.heroTitle}</h1>
+                <p>{t.heroDesc}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+                  <button className="btn btn-primary" onClick={() => setView("app")}>
+                    <Activity size={17} /> {t.openDashboard}
+                  </button>
+                  <a className="btn btn-amber" href="#quickstart">
+                    <Terminal size={17} /> {t.runCli}
+                  </a>
+                </div>
+                <p style={{ marginTop: 14, fontSize: "0.84rem", color: "var(--muted)" }}>
+                  {lang === "fa"
+                    ? "برای ارسال پالس بسته به بانکر SHA-256، در پس‌زمینه کلیک کنید یا سناریو را عوض کنید."
+                    : "Click anywhere in the backdrop to dispatch package shards toward the SHA-256 bunker, or switch scenario."}
+                </p>
+              </div>
+
+              <div ref={bunkerCardRef} style={{ minWidth: 0 }}>
+                <PackageRoute
+                  lang={lang}
+                  onScenarioChange={(m, n) => {
+                    setSimMode(m);
+                    setSimPulse(n);
+                  }}
+                />
               </div>
             </div>
-
-            <PackageRoute lang={lang} />
           </section>
 
           <section className="grid-2" style={{ marginBottom: 26 }}>
