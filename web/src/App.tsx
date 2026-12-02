@@ -101,7 +101,17 @@ function HamcacheLogo() {
 }
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("hamcache_lang") as Lang) || "fa");
+  const [lang, setLang] = useState<Lang>(() => {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "fa" || q === "en") return q;
+    const saved = localStorage.getItem("hamcache_lang");
+    if (saved === "fa" || saved === "en") return saved;
+    return /^fa/i.test(navigator.language || "") ? "fa" : "en";
+  });
+  const [theme, setTheme] = useState<"auto" | "light" | "dark">(() => {
+    const th = localStorage.getItem("hamcache_theme");
+    return th === "light" || th === "dark" || th === "auto" ? th : "auto";
+  });
   const [view, setView] = useState<"intro" | "app">("intro");
   const [simMode, setSimMode] = useState<"hit" | "miss" | "offline">("hit");
 
@@ -120,6 +130,11 @@ export function App() {
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
     localStorage.setItem("hamcache_lang", lang);
   }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("hamcache_theme", theme);
+  }, [theme]);
 
   const loadDaemon = async () => {
     try {
@@ -193,6 +208,9 @@ export function App() {
           <a className="btn" href="https://github.com/mrzroot/hamcache" target="_blank" rel="noreferrer">
             GitHub
           </a>
+          <button className="btn" onClick={() => setTheme(theme === "auto" ? "dark" : theme === "dark" ? "light" : "auto")} aria-label="Toggle theme">
+            {theme}
+          </button>
           <button className="btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label="Toggle language">
             <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
           </button>

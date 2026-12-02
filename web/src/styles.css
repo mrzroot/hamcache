@@ -15,6 +15,34 @@
   --danger: #ef4444;
 }
 
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --bg: #f3f7f6;
+    --surface: #ffffff;
+    --surface-2: #e7efed;
+    --border: #c5d6d1;
+    --text: #0b1a16;
+    --muted: #4b615b;
+    --emerald: #059669;
+    --amber: #b45309;
+    --cyan: #0284c7;
+    --danger: #dc2626;
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f7f6;
+  --surface: #ffffff;
+  --surface-2: #e7efed;
+  --border: #c5d6d1;
+  --text: #0b1a16;
+  --muted: #4b615b;
+  --emerald: #059669;
+  --amber: #b45309;
+  --cyan: #0284c7;
+  --danger: #dc2626;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -22,7 +50,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at 18% 10%, #102038 0%, var(--bg) 48%);
+  background: radial-gradient(circle at 18% 10%, color-mix(in srgb, var(--cyan) 12%, var(--bg)) 0%, var(--bg) 48%);
   color: var(--text);
   font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
   line-height: 1.7;
