@@ -1,0 +1,28 @@
+# Binaries & build outputs
+/bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+
+# Local data & caches
+.hamcache/
+*.db
+*.sqlite
+*.hcb
+web/node_modules/
+web/dist/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

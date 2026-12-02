@@ -1,0 +1,11 @@
+services:
+  hamcache:
+    build: .
+    ports:
+      - "127.0.0.1:4873:4873"
+    volumes:
+      - hamcache_data:/data
+    restart: unless-stopped
+
+volumes:
+  hamcache_data:
