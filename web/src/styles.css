@@ -204,7 +204,7 @@ code, pre, .mono {
 
 @media (max-width: 900px) {
   .grid-4, .grid-3, .grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
