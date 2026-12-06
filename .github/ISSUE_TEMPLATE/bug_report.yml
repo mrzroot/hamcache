@@ -1,0 +1,31 @@
+name: 🐛 Bug report
+description: Something crashes or behaves incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! English or Persian are both fine. / گزارش به فارسی هم پذیرفته است.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact command or steps and the full output or a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "release tag or commit"
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, browser or runtime version"
