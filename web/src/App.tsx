@@ -253,7 +253,7 @@ export function App() {
       </nav>
 
       {view === "intro" ? (
-        <>
+        <main>
           <section className="hc-hero-stage" ref={heroHostRef}>
             <BunkerCanvas mode={simMode} pulse={simPulse} hostRef={heroHostRef} targetRef={bunkerCardRef} />
             <div className="hc-hero">
@@ -292,7 +292,7 @@ export function App() {
 
           <section className="grid-2" style={{ marginBottom: 26 }}>
             <div className="card">
-              <h3 style={{ marginTop: 0, color: "var(--danger)" }}>{t.probTitle}</h3>
+              <h2 style={{ marginTop: 0, fontSize: "1.17em", color: "var(--danger)" }}>{t.probTitle}</h2>
               <ul>
                 {t.probList.map((item) => (
                   <li key={item} style={{ marginBottom: 8 }}>{item}</li>
@@ -300,7 +300,7 @@ export function App() {
               </ul>
             </div>
             <div className="card">
-              <h3 style={{ marginTop: 0, color: "var(--good-text)" }}>{t.solTitle}</h3>
+              <h2 style={{ marginTop: 0, fontSize: "1.17em", color: "var(--good-text)" }}>{t.solTitle}</h2>
               <ul>
                 {t.solList.map((item) => (
                   <li key={item} style={{ marginBottom: 8 }}>{item}</li>
@@ -314,7 +314,7 @@ export function App() {
             <div className="grid-4">
               {t.modules.map((m) => (
                 <div className="card" key={m.title}>
-                  <h4 style={{ marginTop: 0, color: "var(--cyan)" }}>{m.title}</h4>
+                  <h3 style={{ marginTop: 0, fontSize: "1rem", color: "var(--cyan)" }}>{m.title}</h3>
                   <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--muted)" }}>{m.desc}</p>
                 </div>
               ))}
@@ -338,7 +338,7 @@ hamcache bundle verify ./my-project.hcb
 hamcache bundle restore ./my-project.hcb`}
             </pre>
           </section>
-        </>
+        </main>
       ) : (
         <main style={{ paddingTop: 26 }}>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 18 }}>
@@ -385,9 +385,9 @@ hamcache bundle restore ./my-project.hcb`}
           </section>
 
           <section className="card" style={{ marginBottom: 22 }}>
-            <h3 style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <h2 style={{ marginTop: 0, fontSize: "1.17em", display: "flex", alignItems: "center", gap: 8 }}>
               <KeyRound size={17} /> {t.tokensTitle}
-            </h3>
+            </h2>
             <form onSubmit={handleCreateToken} style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
               <input
                 value={newTokenName}
@@ -418,7 +418,7 @@ hamcache bundle restore ./my-project.hcb`}
 
           <section className="grid-2">
             <div>
-              <h3>{t.artifactsTitle}</h3>
+              <h2>{t.artifactsTitle}</h2>
               <div className="table-wrap" tabIndex={0} role="region" aria-label={t.artifactsTitle}>
                 <table>
                   <thead>
@@ -446,7 +446,7 @@ hamcache bundle restore ./my-project.hcb`}
             </div>
 
             <div>
-              <h3>{t.requestsTitle}</h3>
+              <h2>{t.requestsTitle}</h2>
               <div className="table-wrap" tabIndex={0} role="region" aria-label={t.requestsTitle}>
                 <table>
                   <thead>
